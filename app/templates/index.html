@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Principal - Frota{% endblock title %}
+
+{% block content %}
+<!-- HEADER -->
+<div class="page-header">
+    <svg class="header-car-svg" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" fill="white">
+        <rect x="60" y="90" width="340" height="80" rx="14"/>
+        <rect x="110" y="45" width="220" height="65" rx="12"/>
+        <circle cx="130" cy="178" r="34"/>
+        <circle cx="370" cy="178" r="34"/>
+        <circle cx="130" cy="178" r="18" fill="#1c3557"/>
+        <circle cx="370" cy="178" r="18" fill="#1c3557"/>
+        <rect x="120" y="52" width="90" height="48" rx="8" fill="#1c3557" opacity="0.4"/>
+        <rect x="222" y="52" width="90" height="48" rx="8" fill="#1c3557" opacity="0.4"/>
+        <rect x="380" y="108" width="28" height="16" rx="4" fill="#1c3557" opacity="0.5"/>
+        <rect x="60" y="108" width="30" height="16" rx="4" fill="#1c3557" opacity="0.5"/>
+    </svg>
+    <div class="container" style="position:relative; z-index:2;">
+        <span class="header-date"><i class="bi bi-calendar3 me-1"></i> {{ now.strftime('%A, %d de %B de %Y') }}</span>
+        <h2><i class="bi bi-speedometer2 me-2"></i>Painel de Controle</h2>
+        <p>Gerencie saídas, retornos e quilometragem da frota.</p>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-truck"></i></div>
+                <div class="stat-info">
+                    <div class="number">{{ total }}</div>
+                    <div class="label">Veículos Cadastrados</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="bi bi-geo-alt-fill"></i></div>
+                <div class="stat-info">
+                    <div class="number">{{ ativos }}</div>
+                    <div class="label">Carros em Uso</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="stat-info">
+                    <div class="number">{{ pendencias }}</div>
+                    <div class="label">Pendências</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AÇÕES -->
+<div class="actions-section">
+    <p class="section-label">Ações Rápidas</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <a href="{{ url_for('routes.registrar_saida') }}" class="action-card">
+                <div class="ac-icon blue"><i class="bi bi-box-arrow-right"></i></div>
+                <div class="ac-text">
+                    <strong>Lançar Saída</strong>
+                    <small>Registrar veículo saindo para uso</small>
+                </div>
+                <i class="bi bi-chevron-right ac-arrow"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{{ url_for('routes.registrar_retorno') }}" class="action-card">
+                <div class="ac-icon green"><i class="bi bi-box-arrow-in-left"></i></div>
+                <div class="ac-text">
+                    <strong>Lançar Retorno</strong>
+                    <small>Registrar chegada e calcular KM</small>
+                </div>
+                <i class="bi bi-chevron-right ac-arrow"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{{ url_for('routes.veiculos') }}" class="action-card">
+                <div class="ac-icon purple"><i class="bi bi-car-front"></i></div>
+                <div class="ac-text">
+                    <strong>Consultar Frota</strong>
+                    <small>Ver e editar veículos cadastrados</small>
+                </div>
+                <i class="bi bi-chevron-right ac-arrow"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{{ url_for('routes.pendencias') }}" class="action-card">
+                <div class="ac-icon orange"><i class="bi bi-exclamation-circle"></i></div>
+                <div class="ac-text">
+                    <strong>Pendências</strong>
+                    <small>Justificativas aguardando resolução</small>
+                </div>
+                {% if pendencias > 0 %}
+                    <span class="badge-pending">{{ pendencias }}</span>
+                {% endif %}
+                <i class="bi bi-chevron-right ac-arrow"></i>
+            </a>
+        </div>
+        <div class="col-12">
+            <a href="{{ url_for('routes.historico') }}" class="action-card">
+                <div class="ac-icon gray"><i class="bi bi-clock-history"></i></div>
+                <div class="ac-text">
+                    <strong>Histórico de Movimentações</strong>
+                    <small>Consultar todos os registros de uso</small>
+                </div>
+                <i class="bi bi-chevron-right ac-arrow"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock content %}

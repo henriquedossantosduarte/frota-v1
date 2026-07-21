@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Principal - Frota{% endblock title %}
+
+{% block content %}
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('routes.index') }}">← Voltar ao Painel</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Gerenciamento de Frota</h2>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCadastro">
+                + Novo Veículo
+            </button>
+        </div>
+
+        <div class="card shadow border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Placa</th>
+                            <th>Modelo</th>
+                            <th>Responsável</th>
+                            <th>KM Atual</th>
+                            <th>Limite FDS</th>
+                            <th>Status</th> ->
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                   <tbody>
+    {% for v in veiculos %}
+    <tr class="{{ 'table-light text-muted' if not v.ativo else '' }}">
+        <td><strong>{{ v.placa }}</strong></td>
+        <td>{{ v.modelo }}</td>
+        <td>{{ v.responsavel }}</td>
+        <td>{{ v.limite_fds }} km</td>
+        <td>{{ v.km_atual }} km</td>
+        <td>
+            {% if v.ativo %}
+                <span class="badge bg-success">Ativo</span>
+            {% else %}
+                <span class="badge bg-secondary">Inativo</span>
+            {% endif %}
+        </td>
+        <td>
+            <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('routes.editar_veiculo', id=v.id) }}" class="btn btn-outline-primary">Editar</a>
+                <a href="{{ url_for('routes.alternar_status_veiculo', id=v.id) }}" 
+                   class="btn {{ 'btn-outline-danger' if v.ativo else 'btn-outline-success' }}">
+                    {{ 'Desativar' if v.ativo else 'Ativar' }}
+                </a>
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CADASTRO -->
+    <div class="modal fade" id="modalCadastro" tabindex="-1">
+        <div class="modal-dialog">
+            <form action="{{ url_for('routes.veiculos') }}" method="POST" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cadastrar Novo Veículo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Placa</label>
+                        <input type="text" name="placa" class="form-control" required placeholder="ABC-1234">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Modelo/Carro</label>
+                        <input type="text" name="modelo" class="form-control" required placeholder="Ex: Gol Branco">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsável</label>
+                        <input type="text" name="responsavel" class="form-control" required placeholder="Nome do motorista">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">KM Inicial</label>
+                            <input type="number" name="km_atual" class="form-control" value="0">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Limite FDS</label>
+                            <input type="number" name="limite" class="form-control" value="100">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary w-100">Salvar Veículo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+   {% endblock content %}

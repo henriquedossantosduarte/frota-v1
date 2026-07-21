@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Principal - Frota{% endblock title %}
+
+{% block content %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show text-center mx-3 mt-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white"><h5>Registrar Saída (Sexta)</h5></div>
+                    <form action="{{ url_for('routes.registrar_saida') }}" method="POST" class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Selecionar Veículo</label>
+                            <select name="veiculo_id" class="form-select" required>
+                                {% for v in veiculos %}
+                                <option value="{{ v.id }}">{{ v.placa }} - {{ v.modelo }} (KM Atual: {{ v.km_atual }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quilometragem de Saída</label>
+                            <input type="number" name="km_saida" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Confirmar Saída</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+  {% endblock content %}

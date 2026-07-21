@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Principal - Frota{% endblock title %}
+
+{% block content %}
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('routes.index') }}">← Voltar ao Painel</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="mb-4">Pendências para Tratar</h2>
+        
+        {% for r in registros %}
+        <div class="card shadow mb-3 border-start border-danger border-5">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <h5 class="mb-0">{{ r.veiculo.placa }}</h5>
+                        <small class="text-muted">{{ r.veiculo.modelo }}</small>
+                    </div>
+                    <div class="col-md-3">
+                        <span class="text-muted">Rodado:</span> <strong>{{ r.km_rodada }} km</strong><br>
+                        <span class="text-muted">Limite:</span> {{ r.veiculo.limite_fds }} km
+                    </div>
+                    <div class="col-md-2">
+                        {% if r.status == 'Laranja' %}
+                            <span class="badge" style="background-color: #fd7e14;">ABUSO</span>
+                        {% else %}
+                            <span class="badge bg-danger">EXCESSO GRAVE</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#box-{{ r.id }}">
+                            Resolver
+                        </button>
+                    </div>
+                </div>
+
+                <div class="collapse mt-3" id="box-{{ r.id }}">
+                    <form action="{{ url_for('routes.pendencias') }}" method="POST" class="bg-light p-3 border rounded">
+                        <input type="hidden" name="registro_id" value="{{ r.id }}">
+                        <label class="form-label font-weight-bold">Inserir Justificativa:</label>
+                        <textarea name="justificativa" class="form-control mb-2" placeholder="Descreva aqui o motivo..." required></textarea>
+                        <button type="submit" class="btn btn-success w-100">Salvar e Finalizar Ocorrência</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-success text-center shadow">
+            🎉 <strong>Ótimo trabalho!</strong> Não há pendências de justificativa no momento.
+        </div>
+        {% endfor %}
+    </div>
+{% endblock content %}

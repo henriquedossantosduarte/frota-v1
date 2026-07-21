@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Principal - Frota{% endblock title %}
+
+{% block content %}
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Registrar Retorno (Segunda)</h5>
+                    </div>
+
+                    <form
+                        id="form-retorno"
+                        action="{{ url_for('routes.registrar_retorno') }}"
+                        method="POST"
+                        class="card-body"
+                    >
+                        <input type="hidden" name="acao" id="acao" value="normal">
+
+                        <div class="mb-3">
+                            <label class="form-label">Veículo em Uso</label>
+
+                            <select name="registro_id" id="registro_id" class="form-select" required>
+                                {% for r in registros %}
+                                    <option
+                                        value="{{ r.id }}"
+                                        data-km-saida="{{ r.km_saida }}"
+                                        data-limite="{{ r.veiculo.limite_fds }}"
+                                        data-placa="{{ r.veiculo.placa }}"
+                                    >
+                                        {{ r.veiculo.placa }} - Iniciado em:
+                                        {{ r.data_saida.strftime('%d/%m %H:%M') }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Quilometragem de Retorno</label>
+                            <input
+                                type="number"
+                                name="km_retorno"
+                                id="km_retorno"
+                                class="form-control"
+                                min="0"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Justificativa <span class="text-muted">(se necessária)</span></label>
+                            <textarea
+                                name="justificativa"
+                                id="justificativa"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Descreva o motivo caso o limite tenha sido excedido."
+                            ></textarea>
+
+                            <small class="text-muted">
+                                Para ocorrências Laranja ou Vermelho, você pode justificar agora ou salvar como pendência.
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Finalizar e Calcular
+                        </button>
+
+                        <a href="{{ url_for('routes.index') }}" class="btn btn-outline-secondary w-100 mt-2">
+                            Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de alerta -->
+    <div class="modal fade" id="modalExcesso" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Limite excedido</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-3">
+                        O veículo <strong id="alerta-placa"></strong> ultrapassou o limite de quilometragem.
+                    </p>
+
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <small class="text-muted d-block">Rodado</small>
+                            <strong id="alerta-rodado"></strong>
+                        </div>
+
+                        <div class="col-4">
+                            <small class="text-muted d-block">Limite</small>
+                            <strong id="alerta-limite"></strong>
+                        </div>
+
+                        <div class="col-4">
+                            <small class="text-muted d-block">Excesso</small>
+                            <strong class="text-danger" id="alerta-excesso"></strong>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-4 mb-0">
+                        Status identificado: <strong id="alerta-status"></strong>.<br>
+                        Você pode inserir a justificativa agora ou salvar a ocorrência como pendente para tratar depois.
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Corrigir KM
+                    </button>
+
+                    <button type="button" class="btn btn-primary" id="botao-justificar">
+                        Adicionar justificativa agora
+                    </button>
+
+                    <button type="button" class="btn btn-danger" id="botao-salvar-pendencia">
+                        Salvar pendência
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  {% endblock content %}
+
+    {% block scripts %}
+    <script>
+        const formRetorno = document.getElementById('form-retorno');
+        const selectRegistro = document.getElementById('registro_id');
+        const inputKmRetorno = document.getElementById('km_retorno');
+        const inputJustificativa = document.getElementById('justificativa');
+        const inputAcao = document.getElementById('acao');
+
+        const modalExcessoElemento = document.getElementById('modalExcesso');
+        const modalExcesso = new bootstrap.Modal(modalExcessoElemento);
+
+        formRetorno.addEventListener('submit', function(event) {
+            const opcaoSelecionada = selectRegistro.options[selectRegistro.selectedIndex];
+
+            const kmSaida = Number(opcaoSelecionada.dataset.kmSaida);
+            const limite = Number(opcaoSelecionada.dataset.limite);
+            const placa = opcaoSelecionada.dataset.placa;
+            const kmRetorno = Number(inputKmRetorno.value);
+            const justificativa = inputJustificativa.value.trim();
+
+            if (!kmRetorno) {
+                return;
+            }
+
+            if (kmRetorno < kmSaida) {
+                event.preventDefault();
+                alert(`A KM de retorno não pode ser menor que a KM de saída (${kmSaida} km).`);
+                return;
+            }
+
+            const kmRodada = kmRetorno - kmSaida;
+
+            let status = 'Verde';
+
+            if (kmRodada <= limite) {
+                status = 'Verde';
+            } else if (kmRodada <= limite * 1.10) {
+                status = 'Amarelo';
+            } else if (kmRodada <= limite * 1.30) {
+                status = 'Laranja';
+            } else {
+                status = 'Vermelho';
+            }
+
+            const precisaJustificativa = status === 'Laranja' || status === 'Vermelho';
+            const salvandoComoPendente = inputAcao.value === 'salvar_pendencia';
+
+            if (precisaJustificativa && !justificativa && !salvandoComoPendente) {
+                event.preventDefault();
+
+                document.getElementById('alerta-placa').textContent = placa;
+                document.getElementById('alerta-rodado').textContent = `${kmRodada} km`;
+                document.getElementById('alerta-limite').textContent = `${limite} km`;
+                document.getElementById('alerta-excesso').textContent = `${kmRodada - limite} km`;
+                document.getElementById('alerta-status').textContent = status;
+
+                modalExcesso.show();
+            }
+        });
+
+        document.getElementById('botao-justificar').addEventListener('click', function() {
+            modalExcesso.hide();
+
+            setTimeout(function() {
+                inputJustificativa.focus();
+            }, 300);
+        });
+
+        document.getElementById('botao-salvar-pendencia').addEventListener('click', function() {
+            inputAcao.value = 'salvar_pendencia';
+            formRetorno.submit();
+        });
+    </script>
+    {% endblock scripts %}

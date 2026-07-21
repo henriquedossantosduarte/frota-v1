@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Nome da Página{% endblock title %}
+
+{% block content %}
+
+    
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Alterar Dados do Veículo</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Placa</label>
+                                <input type="text" name="placa" class="form-control" value="{{ veiculo.placa }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Modelo</label>
+                                <input type="text" name="modelo" class="form-control" value="{{ veiculo.modelo }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Responsável Fixo</label>
+                                <input type="text" name="responsavel" class="form-control" value="{{ veiculo.responsavel }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Limite KM Fim de Semana</label>
+                                <input type="number" name="limite_fds" class="form-control" value="{{ veiculo.limite_fds }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">KM Atual (Correção Administrativa)</label>
+                                <input type="number" name="km_atual" class="form-control" value="{{ veiculo.km_atual }}" required>
+                                <small class="text-danger">Atenção: alterar a KM atual pode afetar o próximo cálculo de saída.</small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success">Salvar Alterações</button>
+                                <a href="{{ url_for('routes.veiculos') }}" class="btn btn-secondary">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

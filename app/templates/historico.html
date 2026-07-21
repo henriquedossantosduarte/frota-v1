@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Nome da Página{% endblock title %}
+
+{% block content %}
+
+
+    <div class="container-fluid px-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Histórico de Movimentações (FDS)</h2>
+            <span class="badge bg-secondary">Mostrando apenas finalizados</span>
+        </div>
+
+        <div class="card shadow border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Veículo</th>
+                            <th>Motorista</th>
+                            <th>Saída (KM)</th>
+                            <th>Retorno (KM)</th>
+                            <th>Total Rodado</th>
+                            <th>Limite</th>
+                            <th>Status</th>
+                            <th>Justificativa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    {% for r in registros %}
+    <tr>
+        <td><strong>{{ r.veiculo.placa }}</strong></td>
+        <td>{{ r.veiculo.responsavel }}</td>
+        <td>{{ r.data_saida.strftime('%d/%m') }} <br><small class="text-muted">({{ r.km_saida }} km)</small></td>
+        <td>{{ r.data_retorno.strftime('%d/%m') }} <br><small class="text-muted">({{ r.km_retorno }} km)</small></td>
+        <td class="fw-bold fs-5">{{ r.km_rodada }} km</td>
+        <td>{{ r.veiculo.limite_fds }} km</td>
+        <td>
+            {% if r.status == 'Verde' %}
+                <span class="badge bg-success px-3 py-2">OK (Verde)</span>
+            {% elif r.status == 'Amarelo' %}
+                <span class="badge bg-warning text-dark px-3 py-2">TOLERÂNCIA (Amarelo)</span>
+            {% elif r.status == 'Laranja' %}
+                <span class="badge px-3 py-2 text-white" style="background-color: #fd7e14;">ABUSO (Laranja)</span>
+            {% else %}
+                <span class="badge bg-danger px-3 py-2">EXCESSO (Vermelho)</span>
+            {% endif %}
+        </td>
+        <td>
+            <small class="text-muted fst-italic">
+                {{ r.justificativa if r.justificativa else '-' }}
+            </small>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="8" class="py-5 text-center text-muted">Nenhum registro finalizado encontrado.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
